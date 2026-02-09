@@ -18,20 +18,28 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
 
-public class Options extends AppCompatActivity {
-    void get_back(boolean b){
-        Intent i = new Intent(Options.this,MainActivity.class);
-        if(b)i.putExtra("options",ops);
-        startActivity(i);
+/**
+ * Activity for configuring app options (sound, notifications).
+ */
+public class OptionsActivity extends AppCompatActivity {
+
+    private boolean[] options;
+    private Switch soundSwitch, notificationSwitch;
+    private Button saveButton;
+    private static final int NOTIFICATION_PERMISSION_REQUEST_CODE = 101;
+
+    private void navigateBack(boolean saveChanges) {
+        Intent intent = new Intent(OptionsActivity.this, MainActivity.class);
+        if (saveChanges) {
+            intent.putExtra("options", options);
+        }
+        startActivity(intent);
         finish();
     }
 
-    //private static final int STORAGE_PERMISSION_REQUEST_CODE = 100;
-    private static final int NOTIFICATION_PERMISSION_REQUEST_CODE = 101;
-
     private void requestNotificationPermission() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {  // Android 13+
-            if (ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS)!= PackageManager.PERMISSION_GRANTED) {
+            if (ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
                 Toast.makeText(this, "Notification permission is needed to notify the parent at the end of every quiz.", Toast.LENGTH_SHORT).show();
                 ActivityCompat.requestPermissions(this,
                         new String[]{Manifest.permission.POST_NOTIFICATIONS},
@@ -39,6 +47,7 @@ public class Options extends AppCompatActivity {
             }
         }
     }
+
     @Override
     public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions, @NonNull int[] grantResults) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults);
@@ -55,29 +64,42 @@ public class Options extends AppCompatActivity {
             }
         }
     }
-    boolean[] ops;static Switch ckbtn,ckbtn2;static Button cbtn;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_options);
+
         Intent data = getIntent();
-        ops = data.getBooleanArrayExtra("options");
-        cbtn = findViewById(R.id.button);
-        ckbtn = findViewById(R.id.ck1);
-        ckbtn.setChecked(ops[0]);
-        ckbtn2 = findViewById(R.id.ck2);
-        ckbtn2.setChecked(ops[1]);
-        ckbtn2.setOnClickListener(v -> {
-            if(ckbtn2.isChecked())requestNotificationPermission();
+        options = data.getBooleanArrayExtra("options");
+        // Ensure options array is not null
+        if (options == null) {
+            options = new boolean[]{true, true}; // Default values
+        }
+
+        saveButton = findViewById(R.id.button);
+        soundSwitch = findViewById(R.id.ck1);
+        notificationSwitch = findViewById(R.id.ck2);
+
+        soundSwitch.setChecked(options[0]);
+        notificationSwitch.setChecked(options[1]);
+
+        notificationSwitch.setOnClickListener(v -> {
+            if (notificationSwitch.isChecked()) {
+                requestNotificationPermission();
+            }
         });
-        cbtn.setOnClickListener(v -> {
-            ops[0]=ckbtn.isChecked();ops[1]=ckbtn2.isChecked();
-            get_back(true);
+
+        saveButton.setOnClickListener(v -> {
+            options[0] = soundSwitch.isChecked();
+            options[1] = notificationSwitch.isChecked();
+            navigateBack(true);
         });
     }
+
     @Override
     public void onBackPressed() {
         super.onBackPressed();
-        get_back(false);
+        navigateBack(false);
     }
 }

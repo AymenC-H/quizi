@@ -23,10 +23,10 @@
         android:theme="@style/Base.Theme.Quiz"
         tools:targetApi="31">
         <activity
-            android:name=".activity_child"
+            android:name=".ManageChildrenActivity"
             android:exported="false" />
         <activity
-            android:name=".activity_score"
+            android:name=".ScoreActivity"
             android:exported="false" />
         <activity
             android:name=".MainActivity"
@@ -39,31 +39,31 @@
             </intent-filter>
         </activity>
         <activity
-            android:name=".question_list"
+            android:name=".QuestionListActivity"
             android:exported="false"
             android:screenOrientation="portrait" />
         <activity
-            android:name=".quiz"
+            android:name=".QuizListActivity"
             android:exported="false"
             android:screenOrientation="portrait" />
         <activity
-            android:name=".Add_question"
+            android:name=".AddQuestionActivity"
             android:exported="false"
             android:screenOrientation="portrait" />
         <activity
-            android:name=".Options"
+            android:name=".OptionsActivity"
             android:exported="false"
             android:screenOrientation="portrait" />
         <activity
-            android:name=".Help"
+            android:name=".HelpActivity"
             android:exported="false"
             android:screenOrientation="portrait" />
         <activity
-            android:name=".Result"
+            android:name=".ResultActivity"
             android:exported="false"
             android:screenOrientation="portrait" />
         <activity
-            android:name=".Activity1"
+            android:name=".PlayQuizActivity"
             android:exported="false"
             android:screenOrientation="portrait" />
     </application>

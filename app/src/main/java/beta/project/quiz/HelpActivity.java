@@ -11,24 +11,34 @@ import android.widget.Toast;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.text.HtmlCompat;
 
+/**
+ * Activity displaying help information and contact details.
+ */
+public class HelpActivity extends AppCompatActivity {
 
-public class Help extends AppCompatActivity {
-    void get_back(){
-        Intent i = new Intent(Help.this,MainActivity.class);
+    private void navigateBack() {
+        Intent intent = new Intent(HelpActivity.this, MainActivity.class);
+        startActivity(intent);
         finish();
-        startActivity(i);
     }
-    static TextView par,email,number;static LinearLayout nb;
+
+    private TextView descriptionTextView;
+    private TextView emailTextView;
+    private TextView numberTextView;
+    private LinearLayout phoneLayout;
+
+    @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_help);
-        par=findViewById(R.id.textView3);
-        email=findViewById(R.id.emaili);
-        number=findViewById(R.id.dial);
-        nb=findViewById(R.id.number);
-        //LinearLayout em=findViewById(R.id.email);
-        Button ret=findViewById(R.id.button3);
-        par.setText(HtmlCompat.fromHtml("<b>Description</b>: <br>" +
+
+        descriptionTextView = findViewById(R.id.textView3);
+        emailTextView = findViewById(R.id.emaili);
+        numberTextView = findViewById(R.id.dial);
+        phoneLayout = findViewById(R.id.number);
+        Button backButton = findViewById(R.id.button3);
+
+        descriptionTextView.setText(HtmlCompat.fromHtml("<b>Description</b>: <br>" +
                 "QUIZI is a quiz maker app where you can make custom quiz for your children.<br>" +
                 "First you create a local account," +
                 "then you set the quiz for your child in 3 easy steps: <br>" +
@@ -44,40 +54,31 @@ public class Help extends AppCompatActivity {
                 "In this case, you would clear the app data to start from scratch. <br>" +
                 "For any issues or questions, you can contact the developer <br>", HtmlCompat.FROM_HTML_MODE_LEGACY));
 
-        ret.setOnClickListener(v -> {
-            //A.init_audio();
-            get_back();
+        backButton.setOnClickListener(v -> navigateBack());
+
+        phoneLayout.setOnClickListener(v -> {
+            String data = "tel:" + numberTextView.getText().toString();
+            Intent intent = new Intent(Intent.ACTION_DIAL, Uri.parse(data));
+            startActivity(intent);
         });
 
-        nb.setOnClickListener(v -> {
-            String data = "tel:"+number.getText().toString();
-            Intent i = new Intent(Intent.ACTION_DIAL, Uri.parse(data));
-            startActivity(i);
-        });
-
-        email.setOnClickListener(v -> {
+        emailTextView.setOnClickListener(v -> {
             String data = "mailto:";
-            Intent i = new Intent(Intent.ACTION_SEND);
-            i.setDataAndType(Uri.parse(data),"text/plain");
-            i.putExtra(Intent.EXTRA_EMAIL, new String[]{email.getText().toString()});
-            i.putExtra(Intent.EXTRA_SUBJECT, "How to use QUIZI... ?");
+            Intent intent = new Intent(Intent.ACTION_SEND);
+            intent.setDataAndType(Uri.parse(data), "text/plain");
+            intent.putExtra(Intent.EXTRA_EMAIL, new String[]{emailTextView.getText().toString()});
+            intent.putExtra(Intent.EXTRA_SUBJECT, "How to use QUIZI... ?");
             try {
-                startActivity(Intent.createChooser(i,"send email..."));
+                startActivity(Intent.createChooser(intent, "Send email..."));
             } catch (Exception e) {
-                Toast.makeText(this, "oops!!"+e.getMessage(), Toast.LENGTH_LONG).show();
-                //throw new RuntimeException(e);
+                Toast.makeText(this, "Error: " + e.getMessage(), Toast.LENGTH_LONG).show();
             }
         });
-    }
-    @Override
-    protected void onDestroy() {
-        super.onDestroy();
-        //A.end_audio();
     }
 
     @Override
     public void onBackPressed() {
         super.onBackPressed();
-        get_back();
+        navigateBack();
     }
 }
